@@ -9,6 +9,20 @@ HTMLAnchorElement.prototype.click = function click(this: HTMLAnchorElement) {
   return originalClick.call(this);
 };
 
+// jsdom >= 31 implements URL.createObjectURL/revokeObjectURL against its own
+// Blob internals, but the test code receives Node's Blob, so the call throws.
+// Stub both methods unconditionally so exporter tests never reach real internals.
+Object.defineProperty(URL, 'createObjectURL', {
+  value: () => 'blob:mock-object-url',
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  value: () => {},
+  writable: true,
+  configurable: true,
+});
+
 if (!Blob.prototype.text) {
   Object.defineProperty(Blob.prototype, 'text', {
     value: function text(this: Blob): Promise<string> {
